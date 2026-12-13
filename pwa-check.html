@@ -12,6 +12,8 @@ h1{color:#ff5ca8}li{margin:12px 0;padding:12px;background:#1b223b;border-radius:
 <button onclick="location.href='/'">Volver a PLAYZONE</button>
 <script>
 const list=document.querySelector('#results');
+let installEventSeen=false;
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installEventSeen=true;});
 function row(name,ok,detail){const li=document.createElement('li');li.innerHTML='<strong class="'+(ok?'ok':'bad')+'">'+(ok?'OK':'ERROR')+' · '+name+'</strong><br>'+String(detail);list.append(li)}
 (async()=>{
  list.innerHTML='';
@@ -46,6 +48,7 @@ function row(name,ok,detail){const li=document.createElement('li');li.innerHTML=
    row('Registro Service Worker',true,'scope: '+reg.scope+' · estado: '+(reg.active?'activo':'sin worker activo')+' · controlador de esta página: '+(!!navigator.serviceWorker.controller));
   }catch(e){row('Registro Service Worker',false,e.name+': '+e.message)}
  }else row('Service Worker API',false,'Este navegador no ofrece Service Worker');
- row('Evento de instalación',true,'Chrome solo envía beforeinstallprompt cuando considera que la página cumple sus criterios de instalación. Esta comprobación no puede forzar ese evento.');
+ await new Promise(resolve=>setTimeout(resolve,10000));
+ row('Evento beforeinstallprompt',installEventSeen,installEventSeen?'Chrome ha enviado el evento de instalación.':'Chrome NO ha enviado el evento durante esta comprobación. Esto no identifica por sí solo el requisito que falla, pero confirma que Chrome no ofrece el flujo de instalación a esta página.');
 })();
 </script></html>
