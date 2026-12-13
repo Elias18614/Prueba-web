@@ -30,7 +30,7 @@ function row(name,ok,detail){const li=document.createElement('li');li.innerHTML=
     const url=URL.createObjectURL(blob);
     const img=new Image();
     const dims=await new Promise(resolve=>{img.onload=()=>resolve(img.naturalWidth+'×'+img.naturalHeight);img.onerror=()=>resolve('no se puede decodificar');img.src=url});
-    row('Icono '+icon.src,ir.ok&&blob.type==='image/png'&&dims===icon.sizes, 'HTTP '+ir.status+' · '+(ir.headers.get('content-type')||blob.type)+' · '+dims+' · declarado '+icon.sizes+' · purpose '+(icon.purpose||'any'));
+    row('Icono '+icon.src,ir.ok&&blob.type==='image/png'&&dims.replace('×','x')===icon.sizes.replace('×','x'), 'HTTP '+ir.status+' · '+(ir.headers.get('content-type')||blob.type)+' · '+dims+' · declarado '+icon.sizes+' · purpose '+(icon.purpose||'any'));
     URL.revokeObjectURL(url);
    }catch(e){row('Icono '+icon.src,false,e.message)}
   }
