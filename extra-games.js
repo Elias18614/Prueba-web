@@ -397,15 +397,6 @@ reset.addEventListener('click',()=>{
  if(handlers[current])start(current);
 });
 
-const search=document.querySelector('#game-search');
-const count=document.querySelector('#game-count');
-
-if(search){
- search.addEventListener('input',()=>{
-  const visible=[...section.querySelectorAll('.game-card')]
-  .filter(c=>!c.hidden).length;
-  if(count)count.textContent=visible+' juegos disponibles';
- });
-}
+// El contador y el filtro se gestionan desde index.html para evitar listeners duplicados.
 
 })();
