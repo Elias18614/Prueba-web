@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagnóstico PWA · PLAYZONE</title>
+<style>
+body{font:16px system-ui;background:#0d1020;color:#f5f6ff;padding:22px;max-width:760px;margin:auto}
+h1{color:#ff5ca8}li{margin:12px 0;padding:12px;background:#1b223b;border-radius:10px;overflow-wrap:anywhere}
+.ok{color:#6ee7b7}.bad{color:#ff8585}.muted{color:#aab1ce}button{padding:12px 18px;border:0;border-radius:10px;background:#54e4df;font-weight:700}
+</style>
+<h1>PLAYZONE · Diagnóstico PWA</h1>
+<p class="muted">Esta página comprueba si el navegador puede leer los archivos necesarios para instalar la aplicación.</p>
+<ul id="results"><li>Ejecutando comprobaciones…</li></ul>
+<button onclick="location.href='/'">Volver a PLAYZONE</button>
+<script>
+const list=document.querySelector('#results');
+function row(name,ok,detail){const li=document.createElement('li');li.innerHTML='<strong class="'+(ok?'ok':'bad')+'">'+(ok?'OK':'ERROR')+' · '+name+'</strong><br>'+String(detail);list.append(li)}
+(async()=>{
+ list.innerHTML='';
+ row('HTTPS',location.protocol==='https:',location.origin);
+ try{
+  const r=await fetch('/manifest.webmanifest',{cache:'no-store'});
+  const type=r.headers.get('content-type')||'(sin Content-Type)';
+  row('Manifiesto',r.ok,'HTTP '+r.status+' · '+type);
+  if(!r.ok)throw Error('HTTP '+r.status);
+  const m=await r.json();
+  row('Campos del manifiesto',!!(m.name&&m.short_name&&m.start_url&&['standalone','fullscreen','minimal-ui'].includes(m.display)),JSON.stringify({name:m.name,short_name:m.short_name,start_url:m.start_url,scope:m.scope,display:m.display}));
+  for(const icon of (m.icons||[])){
+   try{
+    const ir=await fetch(icon.src,{cache:'no-store'});
+    const blob=await ir.blob();
+    const url=URL.createObjectURL(blob);
+    const img=new Image();
+    const dims=await new Promise(resolve=>{img.onload=()=>resolve(img.naturalWidth+'×'+img.naturalHeight);img.onerror=()=>resolve('no se puede decodificar');img.src=url});
+    row('Icono '+icon.src,ir.ok&&blob.type==='image/png'&&dims===icon.sizes, 'HTTP '+ir.status+' · '+(ir.headers.get('content-type')||blob.type)+' · '+dims+' · declarado '+icon.sizes+' · purpose '+(icon.purpose||'any'));
+    URL.revokeObjectURL(url);
+   }catch(e){row('Icono '+icon.src,false,e.message)}
+  }
+ }catch(e){row('Lectura del manifiesto',false,e.message)}
+ try{
+  const r=await fetch('/sw.js',{cache:'no-store'});
+  row('Archivo Service Worker',r.ok&&/javascript/.test(r.headers.get('content-type')||''),'HTTP '+r.status+' · '+(r.headers.get('content-type')||'(sin Content-Type)'));
+ }catch(e){row('Archivo Service Worker',false,e.message)}
+ if('serviceWorker' in navigator){
+  try{
+   const reg=await navigator.serviceWorker.register('/sw.js');
+   await navigator.serviceWorker.ready;
+   row('Registro Service Worker',true,'scope: '+reg.scope+' · estado: '+(reg.active?'activo':'sin worker activo')+' · controlador de esta página: '+(!!navigator.serviceWorker.controller));
+  }catch(e){row('Registro Service Worker',false,e.name+': '+e.message)}
+ }else row('Service Worker API',false,'Este navegador no ofrece Service Worker');
+ row('Evento de instalación',true,'Chrome solo envía beforeinstallprompt cuando considera que la página cumple sus criterios de instalación. Esta comprobación no puede forzar ese evento.');
+})();
+</script></html>
