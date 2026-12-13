@@ -81,4 +81,7 @@ function miniGame(id){
 
 const oldShow=show;
 show=function(id){if(['coin','math','multiply','color','colorpick','higher','higher2','word','hang','target','lucky','counter','odd','speed','pattern'].includes(id))miniGame(id);else if(id==='rps')startRps();else if(id==='guess')startGuess();else if(id==='clicker')startClicker();else if(id==='quiz')startQuiz();else if(id==='dice')startDice();else if(id==='typing')startTyping();else if(id==='simon')startSimon();else if(id==='whack')startWhack();else oldShow(id);current=id;reset.hidden=false;document.querySelector('#play').scrollIntoView({behavior:'smooth',block:'start'});};
-</script></body></html>
+</script>
+<script src="/extra-games.js"></script>
+</body>
+</html>
